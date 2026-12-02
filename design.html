@@ -66,6 +66,13 @@ body, html {
   width: 100%;
   position: relative;
 }
+.container { --line-color: #0f0; }
+.container.has-peers { --line-color: #f00; }
+.container::before,
+.container::after {
+  background: var(--line-color);
+  transition: background 0.2s ease;
+}
 
 .container::before {
   content: '';
@@ -1650,21 +1657,66 @@ function getBrokerUrl() {
   return sel;
 }
 
+const peersLastSeen = new Map();
+const PEER_TTL_MS = 15000;
+let presenceInterval = null;
+
+function updatePeersIndicator() {
+  const now = Date.now();
+  for (const [sid, ts] of peersLastSeen.entries()) {
+    if (now - ts > PEER_TTL_MS) peersLastSeen.delete(sid);
+  }
+  container.classList.toggle('has-peers', peersLastSeen.size > 0);
+}
+
+function sendPresence(type = 'PRESENCE', qos = 0) {
+  if (!mqttClient || !mqttClient.connected) return;
+  mqttClient.publish(CROSS_TOPIC, JSON.stringify({ type, sid: CROSS_CLIENT_ID }), { qos });
+}
+
 function connectCrossMqtt() {
   if (typeof mqtt === 'undefined') return;
-  if (mqttClient) { try { mqttClient.end(true); } catch(e) {} mqttClient = null; }
+  peersLastSeen.clear();
+  updatePeersIndicator();
+  if (presenceInterval) clearInterval(presenceInterval);
+  if (mqttClient) { try { mqttClient.end(true); } catch (e) {} mqttClient = null; }
+
   mqttClient = mqtt.connect(getBrokerUrl(), {
     clientId: CROSS_CLIENT_ID, reconnectPeriod: 3000, connectTimeout: 8000, clean: true
   });
+
   mqttClient.on('connect', () => {
     mqttClient.subscribe(CROSS_TOPIC, { qos: 1 });
-    mqttClient.publish(CROSS_TOPIC, JSON.stringify({ type: 'REQUEST_STATE', sid: CROSS_CLIENT_ID }), { qos: 1 });
+    sendPresence('REQUEST_STATE', 1);
+    sendPresence('PRESENCE', 0);
+    presenceInterval = setInterval(() => {
+      sendPresence('PRESENCE', 0);
+      updatePeersIndicator();
+    }, 5000);
   });
+
+  mqttClient.on('close', () => {
+    peersLastSeen.clear();
+    updatePeersIndicator();
+  });
+
   mqttClient.on('message', (t, payload) => {
-    let msg; try { msg = JSON.parse(payload.toString()); } catch(e) { return; }
-    if (msg.sid === CROSS_CLIENT_ID) return;
+    let msg;
+    try { msg = JSON.parse(payload.toString()); } catch (e) { return; }
+    if (!msg.sid || msg.sid === CROSS_CLIENT_ID) return;
+
+    if (msg.type === 'LEAVE') {
+      peersLastSeen.delete(msg.sid);
+      updatePeersIndicator();
+      return;
+    }
+
+    peersLastSeen.set(msg.sid, Date.now());
+    updatePeersIndicator();
+    if (msg.type === 'PRESENCE') return;
     applyRemoteState(msg);
   });
+
   mqttClient.on('error', () => {});
 }
 
@@ -1770,6 +1822,8 @@ else selBroker.value = savedBroker;
 selBroker.addEventListener('change', () => { brokerCustom.style.display = selBroker.value === 'custom' ? 'block' : 'none'; });
 
 window.addEventListener('load', () => { connectCrossMqtt(); });
+window.addEventListener('beforeunload', () => sendPresence('LEAVE', 0));
+
 </script>
 </body>
 </html>
