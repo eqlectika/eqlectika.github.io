@@ -204,7 +204,7 @@ html{padding-top:env(safe-area-inset-top)}
   border:2px solid rgba(255,255,255,.35);
   box-shadow:0 4px 15px rgba(123,77,255,.35),
              inset 0 2px 6px rgba(255,255,255,.10);
-  z-index:1600;
+  z-index:900;
   display:flex;
   align-items:center;justify-content:center;
   cursor:grab;touch-action:none;
@@ -429,11 +429,13 @@ html{padding-top:env(safe-area-inset-top)}
   width: 2px; height: 28px;
   transform: translate(-50%,-50%) rotate(45deg);
 }
+.help-close-circle{touch-action:none}
+.help-close-circle.dragging{transform:scale(1.15)}
 .help-close-circle:active{
-  transform: scale(.95);
   border-color:#ff2440;
-  background: radial-gradient(circle at 35% 35%,rgba(255,36,64,.65),rgba(153,26,40,.35));
+  background:radial-gradient(circle at 35% 35%,rgba(255,36,64,.65),rgba(153,26,40,.35));
 }
+
 
 /* ---------- help note (full-screen overlay) ---------- */
 .note{
@@ -825,16 +827,47 @@ if (oldHelpCloseBtn) {
   });
 }
 
-// Новая кнопка-кружок «×» внизу перед футером
-helpCloseCircle.addEventListener('click', (e)=>{
-  e.stopPropagation();
-  e.preventDefault();
-  closeHelpNote();
-});
-helpCloseCircle.addEventListener('pointerdown', (e)=>{
-  // чтобы клик не уходил в document и не закрывал что-то ещё
-  e.stopPropagation();
-});
+function makeDraggable(el, onTap){
+  let drag = false, moved = false, ox = 0, oy = 0, sx = 0, sy = 0;
+
+  el.addEventListener('pointerdown', (e) => {
+    e.preventDefault(); e.stopPropagation();
+    const r = el.getBoundingClientRect();
+    el.style.left = r.left + 'px';
+    el.style.top = r.top + 'px';
+    el.style.right = 'auto';
+    el.style.bottom = 'auto';
+    drag = true; moved = false;
+    ox = e.clientX - r.left; oy = e.clientY - r.top;
+    sx = e.clientX; sy = e.clientY;
+    el.classList.add('dragging');
+    el.setPointerCapture(e.pointerId);
+  });
+
+  el.addEventListener('pointermove', (e) => {
+    if (!drag) return;
+    e.preventDefault(); e.stopPropagation();
+    if (!moved && Math.hypot(e.clientX - sx, e.clientY - sy) > MOVE_THRESHOLD) moved = true;
+    const s = el.offsetWidth || 56;
+    const maxTop = Math.max(0, getFooterTop() - s - 4);
+    el.style.left = Math.max(0, Math.min(window.innerWidth - s, e.clientX - ox)) + 'px';
+    el.style.top = Math.max(0, Math.min(maxTop, e.clientY - oy)) + 'px';
+  });
+
+  const finish = (e) => {
+    if (!drag) return;
+    e.stopPropagation(); e.preventDefault();
+    drag = false;
+    el.classList.remove('dragging');
+    if (!moved && typeof onTap === 'function') onTap();
+  };
+
+  el.addEventListener('pointerup', finish);
+  el.addEventListener('pointercancel', () => { drag = false; el.classList.remove('dragging'); });
+}
+
+makeDraggable(helpCloseCircle, closeHelpNote);
+
 
 /* =========================================================
    FONT SCALE
