@@ -1,764 +1,580 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <meta name="theme-color" content="#1a2954">
-    <meta name="apple-mobile-web-app-status-bar-style" content="default">
-    <meta property="og:image" content="/Verge.jpeg">
-    <meta property="og:image:width" content="1280">
-    <meta property="og:image:height" content="1280">
-    <title>iDesign | Web terminals that make you happy</title>
-    <link rel="icon" type="image/png" href="watch.png">
-    <link rel="apple-touch-icon" sizes="180x180" href="watch.png?v=2">
-    <link rel="manifest" href="manifest-index.json">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Ubuntu:wght@400;500;700&family=Unbounded:wght@200;300;400;500;600;700;800;900&family=UnifrakturCook:wght@700&display=swap" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=Barriecito&display=swap" rel="stylesheet">
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
+  <meta charset="UTF-8">
+  <link rel="icon" type="image/png" href="spark.png">
+  <link rel="apple-touch-icon"
+      sizes="180x180"
+      href="spark.png?v=2">
+  <meta property="og:image" content="/Verge.jpeg">
+  <meta property="og:image:width" content="1280">
+  <meta property="og:image:height" content="1280">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <link rel="manifest" href="manifest-spark.json">
+  <title>Vital Spark | Subject Calibration</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    :root {
+      --main-font: monospace; --bg-color: #000; --time-color: #8493d6; --breath-color: #ffffff;
+      --pulse-color: #ff1493; --emotion-color: #ff5252; --energy-color: #ff9800; --focus-color: #ffeb3b;
+      --creativity-color: #00ff00; --vision-color: #0000ff; --hearing-color: #9c27b0; --smell-color: #00bcd4;
+      --dopamine-color: #ff00ff; --boomerang-color: #ff4500; --problem-color: #ff3333; --load-color: #adff2f;
+      --tension-color: #cccccc; --light-gray: #aaaaaa; --sweet-color: #ff69b4;
+      --text-color: #ffffff; --bar-bg: #444444; 
+    }
+    
+.invert-element {
+  transition: filter 0.1s;
+}
+body, *, *:before, *:after {
+  transition: background-color 0.4s ease, color 0.4s ease, border-color 0.4s ease, filter 0.4s ease;
+}
 
-        html {
-            background: #1a2954;
-        }
+    body { 
+background: var(--bg-color); 
+color: #fff; 
+font-family: var(--main-font); 
+padding:20px 10px 0 10px; 
+margin: 0; 
+display: flex; flex-direction: 
+column; 
+font-size: 14px;
+min-height: 100vh; 
+user-select: none; 
+}
+    .header-container { display: flex; flex-direction: column; gap: 10px; margin-bottom: 20px; }
+    .logo-image { max-width: 48px; opacity: 1; }
+    .protocol-details { cursor: pointer; margin-bottom: 25px; font-size: 13px; color: #fff; }
+    .protocol-content { border-left: 1px solid #fff; padding: 10px 0 10px 15px; margin-top: 10px; line-height: 1.6; color: #fff; }
+    .select-container { display: flex; flex-wrap: wrap; gap: 15px; margin-bottom: 30px; }
+    .select-group { flex: 1 1 180px; display: flex; flex-direction: column; }
+    .select-group label { margin-bottom: 8px; font-weight: bold; font-size: 14px; }
+    select { appearance: none; background: #000; color: #fff; border: 1px solid var(--light-gray); padding: 12px; font-family: var(--main-font); font-size: 14px; cursor: pointer; }
+    .chart-container { position: relative; height: 40vh; width: 100%; margin: 20px 0 20px 0; }
+    #risk-container { margin-top: 20px; border: 1px solid currentColor; padding: 15px; }    
+    .buttons { margin-top: 20px; display: flex; gap: 10px; }
+    button.ui-btn { background: #111; color: var(--white); border: 1px solid #fff; padding: 8px 12px; font-family: var(--main-font); cursor: pointer; font-size: 11px; }
+    
+    #savedDataView { 
+      position: relative; 
+      background: #0a0a0a; color: var(--creativity-color); font-size: 11px; 
+      margin-top: 10px; max-height: 300px; overflow-y: auto; 
+      white-space: pre-wrap; font-family: var(--main-font); display: none;
+    }
+.buttons { 
+  margin-top: 20px; 
+  padding-bottom: 50px; 
+  display: flex; 
+  gap: 10px; 
+}
+#savedDataView { 
+  margin-top: -30px; 
+}
+    footer { margin-top: auto; padding: 40px 0 20px; }
 
-        html, body {
-            width: 100%;
-            min-height: 100vh;
-            background: linear-gradient(0deg, #000000 0%, #1a2954 100%);
-            background-attachment: fixed;
-            color: #ffffff;
-            font-size: 14px;
-            font-family: 'Unbounded', sans-serif;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            -webkit-font-smoothing: antialiased;
-            padding: 0px;
-            padding-bottom: 0;
-            -webkit-user-select: none;
-            -moz-user-select: none;
-            -ms-user-select: none;
-            user-select: none;
-            -webkit-touch-callout: none;
-            -webkit-tap-highlight-color: transparent;
-        }
+#priority-container{
+    margin-top:20px;
+    border:1px solid currentColor;
+    padding:15px;
+}
 
-        .container {
-            max-width: 100%;
-            width: 100%;
-            padding: 24px 20px;
-            text-align: center;
-        }
+.priority-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin: 12px 0;
+    font-size: 12px;
+}
 
-        .header-block {
-            margin-bottom: 40px;
-        }
+.indicator-wrapper {
+    display: flex;
+    justify-content: flex-end;
+    width: 140px; 
+    font-family: monospace;
+}
 
-        .header-block img {
-            height: 52px;
-            width: auto;
-            display: block;
-            margin: 0 auto;
-        }
+.pv-text {
+    text-align: right;
+    width: 100%;
+    display: inline-block;
+}
 
-        .header-block h2 {
-            font-family: 'Barriecito', system-ui;
-            margin-top: 4px;
-            font-weight: bold;
-            font-size: 24px;
-        }
+.priority-row span[id^="pv-"] {
+    letter-spacing: 2px;
+    white-space: pre;
+    font-family: var(--main-font);
+}
 
-        .header-block h2 a {
-            color: inherit;
-            letter-spacing: 1.5px;
-            text-decoration: none;
-        }
+.priority-row span:last-child{
+    letter-spacing:2px;
+    white-space:pre;
+}
 
-        .header-block p.subtitle {
-            letter-spacing: 3px;
-            font-size: 11px;
-            margin-top: 4px;
-            color: #fff;
-            font-family: 'Cinzel', serif;
-            text-transform: uppercase;
-        }
-
-        /* === Переключатель языка === */
-        .lang-switch {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 0;
-            margin-top: 14px;
-            padding: 4px;
-            background: rgba(255, 255, 255, 0.13);
-            border: 1px solid rgba(255, 255, 255, 0.21);
-            border-radius: 999px;
-            font-family: 'Unbounded', serif;
-            font-size: 10px;
-            letter-spacing: 2px;
-            user-select: none;
-        }
-
-        .lang-switch button {
-            appearance: none;
-            border: none;
-            background: transparent;
-            color: #9ca3af;
-            font-family: inherit;
-            font-size: inherit;
-            letter-spacing: inherit;
-            padding: 4px 8px;
-            border-radius: 999px;
-            cursor: pointer;
-            transition: all 0.25s ease;
-            text-transform: uppercase;
-        }
-
-        .lang-switch button:hover {
-            color: #d1d5db;
-        }
-
-        .lang-switch button.active {
-            color: #fff;
-        }
-
-        .content-text {
-            font-size: 12px;
-            line-height: 1.6;
-            color: #d1d5db;
-            margin-top: 32px;
-            margin-bottom: 24px;
-            max-width: 600px;
-            margin-left: auto;
-            margin-right: auto;
-        }
-
-        .content-text p {
-            margin-bottom: 16px;
-        }
-
-        .content-text p:last-child {
-            margin-bottom: 0;
-        }
-
-        .address-box {
-            background: rgba(255, 255, 255, 0.03);
-            border-radius: 10px;
-            padding: 14px 16px;
-            font-family: monospace;
-            font-size: 12px;
-            color: #60a5fa;
-            word-break: break-all;
-            cursor: pointer;
-            transition: all 0.2s ease;
-            margin-bottom: 16px;
-            max-width: 600px;
-            margin-left: auto;
-            margin-right: auto;
-            min-height: 48px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-
-        .address-box:hover {
-            background: rgba(59, 130, 246, 0.08);
-            color: #93c5fd;
-        }
-
-        .hint {
-            max-width: 600px;
-            margin: 0 auto 50px auto;
-            font-size: 12px;
-            color: #9ca3af;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            padding: 8px 0;
-            user-select: none;
-            min-height: 32px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-
-        .hint:hover {
-            color: #d1d5db;
-        }
-
-        .hint.copied {
-            color: #10b981;
-        }
-
-        .toast {
-            display: none;
-        }
-
-        /* === Стили для выделяемых слов === */
-        .clickable-word {
-            transition: color 0.3s ease;
-            cursor: pointer;
-            display: inline-block;
-            touch-action: manipulation;
-        }
-
-        .clickable-word.state-0 {
-            color: #d1d5db;
-        }
-
-        .clickable-word.state-1 {
-            color: #4ade80 !important;
-        }
-
-        .clickable-word.state-2 {
-            color: #fbbf24 !important;
-        }
-
-        #content-text-story > a {
-            display: inline-block;
-            margin-top: 16px;
-        }
-
-        .ios-blur-fix {
-            position: fixed;
-            top: 0;
-            left: 0;
-            right: 0;
-            height: 11px;
-            z-index: 2147483647;
-            pointer-events: none;
-            background-color: #000;
-            -webkit-background-clip: text;
-            color: transparent;
-        }
-
-        .currency-selector {
-            max-width: 600px;
-            margin: 0 auto 12px auto;
-        }
-
-        .currency-selector select {
-            width: 100%;
-            padding: 14px;
-            border: 1px solid rgba(96, 165, 250, 0.7);
-            border-radius: 10px;
-            background: rgba(255,255,255,0.07);
-            color: white;
-            font-family: 'Unbounded', sans-serif;
-            font-size: 12px;
-            outline: none;
-            appearance: none;
-            text-align: center;
-        }
-
-        .currency-selector select option {
-            background: #1a2954;
-            color: white;
-        }
-    </style>
+#header-link {
+    z-index: 1000;
+    display: flex;
+    align-items: left;
+    padding: 6px;
+}
+.progress-fill {
+    height: 6px;
+    background: #ffffff;
+    transition: width 0.4s ease;
+}
+.ios-blur-fix {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 11px;
+    z-index: 2147483647;
+    pointer-events: none;
+    background-color: #000;  /* подставьте цвет фона вашего файла */
+    -webkit-background-clip: text;
+    color: transparent;
+}
+  </style>
 </head>
 <body>
-<div class="ios-blur-fix"></div>
-<div class="container">
-
-    <div style="margin-top:8px;" class="header-block">
-        <a href="match.html" style="display: inline-block; margin-bottom: 0px;">
-            <img src="fleurdelis.png" alt="Fleur de lis" class="no-invert">
-        </a>
-
-        <p class="subtitle" data-i18n="subtitle">Web terminals that make you happy</p>
-
-        <!-- Переключатель языка -->
-        <div class="lang-switch" role="group" aria-label="Language switch / Переключатель языка">
-            <button type="button" data-lang="ru" aria-pressed="false">RU</button>
-            <button type="button" data-lang="en" class="active" aria-pressed="true">EN</button>
-            <button type="button" data-lang="zh" aria-pressed="false">中文</button>
-        </div>
-    </div>
-
-    <div class="toast" id="toast"></div>
-
-    <!-- === ИСТОРИЯ / STORY === -->
-    <div class="content-text" id="content-text-story">
-        <!-- Русская версия -->
-        <div data-lang-block="ru" style="display:none;">
-            <p>Я создаю независимые децентрализованные интерактивные веб-терминалы, обеспечивающие связь без обязательной регистрации, когда пользователи самостоятельно определяют, какими данными делиться, стандартная безопасность обеспечивается браузером, а сохранённая на главном экране устройства страница гарантирует сохранность данных и локальную автономность терминала</p>
-            <p>Нажмите на любое слово, чтобы изменить его цвет дважды. Долгое нажатие возвращает исходный цвет</p>
-            <p>Напишите мне, чтобы познакомиться с моими концептами кэширования данных и исследовать возможности их применения</p>
-        </div>
-
-        <!-- Английская версия -->
-        <div data-lang-block="en">
-            <p>I create independent decentralized interactive web terminals that provide communication without requiring registration, when users independently determine what data to share, standard security is provided by the browser, and a page saved to the device’s home screen ensures data persistence and the terminal’s local autonomy</p>
-            <p>Tap any word to change its color twice. A long press restores the original color</p>
-            <p>Message me to explore my cache-based service concepts</p>
-        </div>
-
-        <!-- Китайская версия -->
-        <div data-lang-block="zh" style="display:none;">
-            <p>我正在创建独立的去中心化交互式网络终端，这些终端无需强制注册即可实现通信，当用户自行决定分享哪些数据时，浏览器提供标准安全保障，而保存到设备主屏幕的页面则确保数据持久保存以及终端的本地自主运行</p>
-            <p>点击任意单词可将其颜色更改两次。长按可恢复原始颜色</p>
-            <p>请联系我，了解我的数据缓存概念，并探索其应用的可能性</p>
-        </div>
-
-        <a href="https://t.me/eugenebox" style="color: #60a5fa; text-decoration: none;">@eugenebox</a>
-    </div>
-
-    <p style="margin:24px;">★</p>
-
-    <!-- === ПОДДЕРЖКА / SUPPORT === -->
-    <div class="content-text" style="font-size:12px; margin-top:48px;" id="content-text-main">
-        <div data-lang-block="ru" style="display:none;">
-            <p>Поддержите разработку независимых децентрализованных веб-терминалов</p>
-        </div>
-
-        <div data-lang-block="en">
-            <p>Support the development of independent decentralized web terminals</p>
-        </div>
-
-        <div data-lang-block="zh" style="display:none;">
-            <p>支持独立去中心化网络终端的开发</p>
-        </div>
-    </div>
-
-    <div class="currency-selector">
-<select id="currencySelect" aria-label="Select cryptocurrency">
-    <option value="BTC">Bitcoin (BTC)</option>
-    <option value="ETH">Ethereum (ERC20)</option>
-    <option value="TRX">Tron (TRX)</option>
-    <option value="USDT_TRC20">USDT (TRC20)</option>
-    <option value="USDT_BEP20">USDT (BEP20)</option>
-    <option value="XMR">Monero (XMR)</option>
-    <option value="DASH">Dash</option>
-    <option value="ZEC">Zcash (ZEC)</option>
-</select>
-    </div>
-
-    <div class="address-box" id="addressBox">
-    </div>
-
-    <div class="hint" id="hint" data-i18n="hint">
-        Click to copy address
-    </div>
-<div class="header-block">
-    <a href="match.html" style="display: inline-block; height:96px; margin-bottom: 0px;">
-        <img src="magic_hat.PNG" alt="Fleur de lis" class="no-invert" style="height: 100%; width: auto;">
-    </a>
+  <div class="ios-blur-fix"></div>
+<script src="pwa-init.js"></script>
+<div class="header-container">
+<div>
+  <h2 id="spark-trigger" style="margin: 0; cursor: pointer; transition: opacity 0.3s;" onclick="toggleMetamorphosis()">Vital Spark Calibration</h2>
+  <p>Complete the test intuitively</p>
 </div>
+</div>
+
+<details open class="protocol-details" style="color: inherit;">
+  <summary style="color: inherit;">Disclaimer [!]</summary>
+  <div class="protocol-content" style="padding: 0 0 10px 15px; color: inherit;">
+
+<p>Vital Spark is an independent, author-created experimental interface for subjective self-reflection. Its scores, vectors and interpretations are generated by predefined formulas and do not constitute objective measurements of your mental or physical state</p>
+
+<p>Your responses and their interpretation may be influenced by language, context, expectations and current circumstances. No particular outcome or improvement is guaranteed</p>
+
+<p>Use your own judgment when interpreting the results. Do not treat them as instructions, diagnoses or proof of causal relationships</p>
+
+<p>If the exercise causes discomfort or unease, stop and redirect your attention to a pleasant, tangible object in your immediate surroundings</p>
+
+<p>Proceed at your own discretion: take your own intuition into account, but maintain freedom of judgment</p>
+
+<p>Several formulas intentionally use paradoxical logic: extreme coherence can invert priority direction, high variance can boost the clarity index, and the Pulse Load scale treats low values as overload (needing activation) rather than rest. These are design choices, not errors.</p>
+
+    <p>Click the header to invert the interface</p>
     </div>
+</details>
+
+<div class="select-container">
+  <div class="select-group"><label for="time" style="color: var(--time-color);">Timeframe</label><select id="time" onchange="log('time')"><option selected disabled>—</option><option value="1">Very Unreal</option><option value="2">Unreal</option><option value="3">Pleasantly Real</option><option value="4">Real</option><option value="5">Too Real</option></select></div>
+  <div class="select-group"><label for="boomerang" style="color: var(--boomerang-color);">Boomerang Logic</label><select id="boomerang" onchange="log('boomerang')"><option selected disabled>—</option><option value="1">Absorption</option><option value="2">Reflection</option><option value="3">Inversion</option><option value="4">Dissolution</option><option value="5">Return</option></select></div>
+  <div class="select-group"><label for="pulse" style="color: var(--pulse-color);">Pulse Load</label><select id="pulse" onchange="log('pulse')"><option selected disabled>—</option><option value="1">&gt; 120</option><option value="2">100-120</option><option value="3">80-100</option><option value="4">60-80</option><option value="5">&lt; 60</option></select></div>
+  <div class="select-group"><label for="breath" style="color: var(--breath-color);">Breathing</label><select id="breath" onchange="log('breath')"><option selected disabled>—</option><option value="1">Mouth in/out</option><option value="2">Mouth in, nose out</option><option value="3">Sensing...</option><option value="4">Nose in/out</option><option value="5">Nose in, mouth out</option></select></div>
+  <div class="select-group"><label for="tension" style="color: var(--tension-color);">Body Tension</label><select id="tension" onchange="log('tension')"><option selected disabled>—</option><option value="1">Rigid</option><option value="2">Tense</option><option value="3">Noticeable</option><option value="4">Relaxed</option><option value="5">Fluid</option></select></div>
+  <div class="select-group"><label for="emotion" style="color: var(--emotion-color);">Emotions</label><select id="emotion" onchange="log('emotion')"><option selected disabled>—</option><option value="1">Anxiety</option><option value="2">Neutral</option><option value="3">Calmness</option><option value="4">Harmony</option><option value="5">Serenity</option></select></div>
+  <div class="select-group"><label for="dopamine" style="color: var(--dopamine-color);">Anticipation</label><select id="dopamine" onchange="log('dopamine')"><option selected disabled>—</option><option value="1">Urgency</option><option value="2">Excited</option><option value="3">Neutral</option><option value="4">Patient</option><option value="5">Stoic</option></select></div>
+  <div class="select-group"><label for="load" style="color: var(--load-color);">Cognitive Load</label><select id="load" onchange="log('load')"><option selected disabled>—</option><option value="1">Overloaded</option><option value="2">Tired</option><option value="3">Stable</option><option value="4">Fresh</option><option value="5">Hyper-aware</option></select></div>
+  <div class="select-group"><label for="subject" style="color: var(--text-color);">Subject</label><select id="subject" onchange="log('subject')"><option selected disabled>—</option><option value="1">Structure</option><option value="2">Vector</option><option value="3">Silence</option><option value="4">Friction</option><option value="5">Anchor</option></select></div>
+  <div class="select-group"><label for="energy" style="color: var(--energy-color);">Energy</label><select id="energy" onchange="log('energy')"><option selected disabled>—</option><option value="1">Exhausted</option><option value="2">Low</option><option value="3">Medium</option><option value="4">High</option><option value="5">Peak</option></select></div>
+  <div class="select-group"><label for="focus" style="color: var(--focus-color);">Focus</label><select id="focus" onchange="log('focus')"><option selected disabled>—</option><option value="1">Distracted</option><option value="2">Intermittent</option><option value="3">Stable</option><option value="4">Strong</option><option value="5">Full</option></select></div>
+  <div class="select-group"><label for="creativity" style="color: var(--creativity-color);">Creativity</label><select id="creativity" onchange="log('creativity')"><option selected disabled>—</option><option value="1">Block</option><option value="2">Rare</option><option value="3">Productive</option><option value="4">Active</option><option value="5">Flow</option></select></div>
+  <div class="select-group"><label for="vision" style="color: var(--vision-color);">Vision</label><select id="vision" onchange="log('vision')"><option selected disabled>—</option><option value="1">Blurred</option><option value="2">Dim</option><option value="3">Normal</option><option value="4">Clear</option><option value="5">Vivid</option></select></div>
+  <div class="select-group"><label for="hearing" style="color: var(--hearing-color);">Hearing</label><select id="hearing" onchange="log('hearing')"><option selected disabled>—</option><option value="1">Muffled</option><option value="2">Weak</option><option value="3">Normal</option><option value="4">Detailed</option><option value="5">Acute</option></select></div>
+  <div class="select-group"><label for="smell" style="color: var(--smell-color);">Smell</label><select id="smell" onchange="log('smell')"><option selected disabled>—</option><option value="1">None</option><option value="2">Faint</option><option value="3">Normal</option><option value="4">Sharp</option><option value="5">Sensitive</option></select></div>
+  <div class="select-group"><label for="problem" style="color: var(--problem-color);">Problem</label><select id="problem" onchange="log('problem')"><option selected disabled>—</option><option value="1">Surrender</option><option value="2">Run Away</option><option value="3">Avoid</option><option value="4">Ignore</option><option value="5">Attack</option></select></div>
+  <div class="select-group"><label for="sweet" style="color: var(--sweet-color);">Sweet</label><select id="sweet" onchange="log('sweet')"><option selected disabled>—</option><option value="1">Overload</option><option value="2">Excess</option><option value="3">Moderate</option><option value="4">Low</option><option value="5">Clean</option></select></div>
+</div>
+
+<div id="risk-container">
+  <div style="display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 5px;"><span>State Index (Rq)</span><span id="risk-value">0.00</span></div>
+  <div style="width: 100%; height: 8px; border-radius: 4px; overflow: hidden;"><div id="risk-bar" style="width: 0%; height: 100%; background: #ff5252; transition: 0.5s;"></div></div>
+  <div style="display: flex; justify-content: space-between; font-size: 12px; margin-top: 5px;"><span id="unreal-indicator"><strong>◀</strong></span><span id="real-indicator"><strong>▶</strong></span></div>
+  <p id="risk-advice" style="font-size: 10px; margin-top: 8px;">Calibrate metrics...</p>
+</div>
+<div style="font-size: 12px; margin: 30px 0 -5px 0;">
+  Disclaimer: These insights are for reference only. Always trust your inner guidance and intuition.
+</div>
+<div id="priority-container">
+  <div style="margin-bottom:12px; font-size:12px;">
+    <strong>Priority Vector</strong>
+  </div>
+  <div class="priority-row">
+    <span>Recovery</span>
+    <div class="indicator-wrapper"><span id="pv-recovery"></span></div>
+  </div>
+  <div class="priority-row">
+    <span>Hydration</span>
+    <div class="indicator-wrapper"><span id="pv-hydration"></span></div>
+  </div>
+  <div class="priority-row">
+    <span>Energy</span>
+    <div class="indicator-wrapper"><span id="pv-energy"></span></div>
+  </div>
+  <div class="priority-row">
+    <span>Activation</span>
+    <div class="indicator-wrapper"><span id="pv-activation"></span></div>
+  </div>
+</div>
+
+
+<div class="chart-container"><canvas id="chart"></canvas></div>
+
+<div class="buttons" style="display: flex; gap: 10px;">
+  <button class="ui-btn" onclick="toggleData()">Archive</button>
+  <button class="ui-btn" onclick="if(confirm('Reset?')) { localStorage.clear(); location.reload(); }">Reset</button>
+  <button class="ui-btn" onclick="forceAppUpdate()" style="color: var(--creativity-color); border-color: var(--creativity-color);">Update</button>
+
+</div>
+
+<pre id="savedDataView"></pre>
+
+<div style="display: flex; flex-direction: column; align-items: flex-start; margin: 20px 0 80px 0; gap: 8px;">
+
+  <a href="index.html" style="display: inline-block; transition: opacity 0.3s;" onmouseover="this.style.opacity='0.7'" onmouseout="this.style.opacity='1'">
+    <img src="fleurdelis.png" alt="Fleur-de-lis" style="max-width: 48px; height: auto; display: block;">
+  </a>
+  <span style="font-family: monospace, sans-serif; font-size: 12px; color: inherit; letter-spacing: 0.5px;">
+    Web terminals that make you happy
+  </span>
 </div>
 
 <script>
-    // ============================================================
-    //  0. ЯЗЫК + ТЕКСТ
-    // ============================================================
-
-    const LANG_KEY = 'idesign_lang';
-
-    function detectLang() {
-        const nav = (navigator.language || 'en').toLowerCase();
-        if (nav.startsWith('ru')) return 'ru';
-        if (nav.startsWith('zh')) return 'zh';
-        return 'en';
+  const rows = ['time', 'boomerang', 'pulse', 'breath', 'tension', 'emotion', 'dopamine', 'load', 'subject', 'energy', 'focus', 'creativity', 'vision', 'hearing', 'smell', 'problem', 'sweet'];
+  const colors = {
+    time: '#8493d6', boomerang: '#ff4500', pulse: '#ff1493', breath: '#ffffff', tension: '#cccccc',
+    emotion: '#ff5252', dopamine: '#ff00ff', load: '#adff2f', subject: '#ffffff', energy: '#ff9800',
+    focus: '#ffeb3b', creativity: '#00ff00', vision: '#0000ff', hearing: '#9c27b0', smell: '#00bcd4',
+    problem: '#ff3333', sweet: '#ff69b4'
+  };
+  const categoryNames = {
+    time: 'Time', boomerang: 'Boomerang', pulse: 'Pulse Load', breath: 'Breath', tension: 'Tension',
+    emotion: 'Emotions', dopamine: 'Anticipation', load: 'Load', subject: 'Subject', energy: 'Energy',
+    focus: 'Focus', creativity: 'Creativity', vision: 'Vision', hearing: 'Hearing', smell: 'Smell',
+    problem: 'Problem', sweet: 'Sweet'
+  };
+  
+function getCurrentValues() {
+  const state = {};
+  rows.forEach(key => {
+    const ds = chart.data.datasets[rows.indexOf(key)];
+    let lastValidValue = 3; 
+    for (let i = ds.data.length - 1; i >= 0; i--) {
+      if (ds.data[i] != null) {
+        lastValidValue = ds.data[i];
+        break;
+      }
     }
+    state[key] = lastValidValue;
+  });
+  return state;
+}
 
-    const I18N = {
-        ru: {
-            hint: 'Нажмите, чтобы скопировать адрес',
-            hintCopied: 'Адрес скопирован!',
-            hintError: '❌ Не удалось скопировать',
-            copyTitle: 'Нажмите, чтобы скопировать',
-            addressNotSet: 'Адрес ещё не указан'
-        },
-        en: {
-            hint: 'Click to copy address',
-            hintCopied: 'Address copied!',
-            hintError: '❌ Failed to copy',
-            copyTitle: 'Click to copy',
-            addressNotSet: 'Address not configured yet'
-        },
-        zh: {
-            hint: '点击复制地址',
-            hintCopied: '地址已复制！',
-            hintError: '❌ 复制失败',
-            copyTitle: '点击复制',
-            addressNotSet: '尚未设置收款地址'
-        }
-    };
+function renderVector(score){
+  score = Math.max(-5, Math.min(5, Math.round(score)));
+  if (score > 0) {
+      return "█".repeat(score) + "░".repeat(5 - score) + " ▲ ";
+  }
+  if (score < 0) {
+      return "█".repeat(-score) + "░".repeat(5 + score) + " ▼ ";
+  }
+  return "█████ ●●";
+}
 
-    let currentLang = detectLang();
-
-    function getI18n() {
-        return I18N[currentLang] || I18N.en;
-    }
-
-    function applyLanguage(lang) {
-        if (!I18N[lang]) lang = detectLang();
-        currentLang = lang;
-
-        document.documentElement.lang = lang;
-
-        document.querySelectorAll('[data-i18n]').forEach(el => {
-            const key = el.dataset.i18n;
-            if (getI18n()[key]) {
-                el.textContent = getI18n()[key];
-            }
-        });
-
-        document.querySelectorAll('[data-lang-block]').forEach(el => {
-            el.style.display = (el.dataset.langBlock === lang) ? '' : 'none';
-        });
-
-        const addressBoxEl = document.getElementById('addressBox');
-        if (addressBoxEl) addressBoxEl.title = getI18n().copyTitle;
-        updateCryptoAddress();
-
-        document.querySelectorAll('.lang-switch button').forEach(btn => {
-            const isActive = btn.dataset.lang === lang;
-            btn.classList.toggle('active', isActive);
-            btn.setAttribute('aria-pressed', isActive ? 'true' : 'false');
-        });
-
-        reinitWordWrapping();
-
-        try {
-            localStorage.setItem(LANG_KEY, lang);
-        } catch (e) { /* ignore */ }
-    }
-
-    function initLangSwitch() {
-        document.querySelectorAll('.lang-switch button').forEach(btn => {
-            btn.addEventListener('click', () => {
-                const lang = btn.dataset.lang;
-                if (lang && lang !== currentLang) {
-                    applyLanguage(lang);
-                }
-            });
-        });
-
-        let saved = null;
-        try {
-            saved = localStorage.getItem(LANG_KEY);
-        } catch (e) { /* ignore */ }
-        const initialLang = (saved && I18N[saved]) ? saved : detectLang();
-        applyLanguage(initialLang);
-    }
-
-
-    // ============================================================
-    //  1. MULTI-CRYPTO SUPPORT
-    // ============================================================
-
-const CRYPTO_ADDRESSES = {
-    BTC: 'bc1q3l7qw27fpy66sn7fnze4vltv4y99us5s3gys5x',
-    ETH: '0xF5367CF8187Ab1C405c495dC05fCa0434d76c1B8',
-    TRX: 'TBL5FqL1zSGdP9k6nGkakxmPM26ttcJ496',
-    USDT_TRC20: 'TXQBe9j9Nay361bNGuDvPkGZdjt29Bvi4n',
-    USDT_BEP20: '0x769192cea8fbb7207f086d95fd653ebc3adb0c72',
-    XMR: '47Ny4mhMzGCZ9txTqBekLY7vhgSfJi7XpVh8rxNfWiQdfB1yfd9aHvbLyW6pVqx2KuJVN9DSwdshwNSoXqgNUELQSoBsgP2',
-    DASH: 'XnuSCTW2qUUErYF6c1sHqTVMNQ4GpnvvAh',
-    ZEC: 't1URQpJJzDBvMT1DwJ3Hq6EpYrx8RW5HyoQ'
+const RecoveryWeights = {
+    energy: 1.4,
+    focus: 0.8,
+    creativity: 0.6,
+    load: 1.2,
+    tension: 1.1,
+    pulse: 0.4
 };
 
-    const currencySelect = document.getElementById('currencySelect');
-    const addressBox = document.getElementById('addressBox');
-    const hint = document.getElementById('hint');
+/*
+ * Subject Calibration:
+ * 1 → Structure
+ * 2 → Vector
+ * 3 → Silence
+ * 4 → Friction
+ * 5 → Anchor
+ *
+ * The axis acts as a directional suppressor:
+ * lower values favor recovery/relaxation;
+ * higher values shift priority toward activation/concentration.
+ */
+const SubjectCalibrationWeight = 1.0;
 
-    let timeoutId = null;
+function updatePriorityVector() {
+    const s = getCurrentValues();
+    const hasData = chart.data.labels.length > 0;
+    if (!hasData) return;
 
-    function updateCryptoAddress() {
-        const currency = currencySelect.value;
-        const address = CRYPTO_ADDRESSES[currency];
+    const problemFactor = (s.problem - 3) * 0.5;
+    const subjectFactor = (s.subject - 3) * SubjectCalibrationWeight;
 
-        addressBox.textContent =
-            address || getI18n().addressNotSet;
+    // Nonlinear inversion: extreme coherence triggers paradoxical priority shift
+    const coherence = (s.emotion + s.focus + s.load + s.tension + s.breath) / 5;
+    const paradox = coherence > 4.5 ? -2.5 : coherence < 1.5 ? 2.5 : 0;
 
-        addressBox.dataset.available = address ? 'true' : 'false';
+    // Sweet: high value = low sugar = good (resource-like)
+    // low value = excess sugar = need hydration and physical activation
+    const sweetDeficit = (3 - s.sweet) * 0.7;
 
-        addressBox.title = address
-            ? getI18n().copyTitle
-            : '';
+    const recovery = (
+        (3 - s.energy) * RecoveryWeights.energy +
+        (3 - s.focus) * RecoveryWeights.focus +
+        (3 - s.creativity) * RecoveryWeights.creativity +
+        (3 - s.load) * RecoveryWeights.load +
+        (3 - s.tension) * RecoveryWeights.tension +
+        (3 - s.pulse) * RecoveryWeights.pulse +
+        problemFactor -
+        subjectFactor +
+        paradox +
+        sweetDeficit * 0.3   // excess sugar mildly increases recovery priority
+    ) / 2;
 
-        hint.textContent = getI18n().hint;
-        hint.classList.remove('copied');
-    }
+    // Hydration:
+    // - low energy/vision/focus → more hydration
+    // - high pulse (low scale value) → more hydration
+    // - high tension (low scale value) → more hydration
+    // - excess sugar (low sweet value) → more hydration
+    const hydration = (3 - s.energy) + (3 - s.vision) + (3 - s.focus)
+                      + (3 - s.pulse) + (3 - s.tension) + sweetDeficit;
 
-    async function copyAddress() {
-        const currency = currencySelect.value;
-        const address = CRYPTO_ADDRESSES[currency];
+    // Energy:
+    // - low energy/creativity/focus → more energy recommendation
+    // - high pulse (low scale value) → more energy recommendation
+    const energy = (3 - s.energy) + (3 - s.creativity) + (3 - s.focus)
+                   + (3 - s.pulse) + problemFactor + paradox;
 
-        if (!address) {
-            hint.textContent = getI18n().addressNotSet;
-            return;
-        }
+    // Activation: flips sign when coherence is extreme or problem is attack
+    const activationBase = (3 - s.focus) + (3 - s.energy) + (3 - s.pulse) + (3 - s.emotion)
+                           - problemFactor + subjectFactor;
+    // Sweet contribution is applied AFTER the paradoxical flip
+    // to guarantee that excess sugar always recommends physical activation
+    const activation = ((coherence > 4.5 || coherence < 1.5) ? -activationBase : activationBase)
+                       + sweetDeficit;
 
-        try {
-            await navigator.clipboard.writeText(address);
+    document.getElementById("pv-recovery").textContent = renderVector(recovery);
+    document.getElementById("pv-hydration").textContent = renderVector(hydration);
+    document.getElementById("pv-energy").textContent = renderVector(energy);
+    document.getElementById("pv-activation").textContent = renderVector(activation);
+}
 
-            hint.textContent = getI18n().hintCopied;
-            hint.classList.add('copied');
-
-            if (timeoutId) clearTimeout(timeoutId);
-
-            timeoutId = setTimeout(() => {
-                hint.textContent = getI18n().hint;
-                hint.classList.remove('copied');
-                timeoutId = null;
-            }, 2000);
-
-        } catch (err) {
-            console.error('Copy failed:', err);
-
-            hint.textContent = getI18n().hintError;
-
-            if (timeoutId) clearTimeout(timeoutId);
-
-            timeoutId = setTimeout(() => {
-                hint.textContent = getI18n().hint;
-                timeoutId = null;
-            }, 2000);
-        }
-    }
-
-    currencySelect.addEventListener('change', updateCryptoAddress);
-
-    addressBox.addEventListener('click', copyAddress);
-    hint.addEventListener('click', copyAddress);
-
-
-    // ============================================================
-    //  2. Логика выделения слов
-    // ============================================================
-
-    const LONG_PRESS_MS = 600;
-    const SHORT_TAP_MS = 480;
-
-    function getStorageKey() {
-        return 'trust_fibonacci_words_content_' + currentLang;
-    }
-
-    function resetWordState(wordElement) {
-        wordElement.dataset.state = '0';
-        wordElement.classList.remove('state-0', 'state-1', 'state-2');
-        wordElement.classList.add('state-0');
-        saveWordStates();
-    }
-
-    function handleWordClick(wordElement) {
-        const word = wordElement.textContent.trim();
-        if (!word) return;
-
-        let currentState = parseInt(wordElement.dataset.state || '0', 10);
-        currentState = currentState >= 2 ? 1 : currentState + 1;
-
-        wordElement.dataset.state = String(currentState);
-        wordElement.classList.remove('state-0', 'state-1', 'state-2');
-        wordElement.classList.add('state-' + currentState);
-
-        saveWordStates();
-    }
-
-    function saveWordStates() {
-        const states = {};
-        ['main', 'story'].forEach(key => {
-            const root = document.getElementById('content-text-' + key);
-            if (!root) return;
-            const block = root.querySelector('[data-lang-block="' + currentLang + '"]');
-            if (!block) return;
-            const map = {};
-            block.querySelectorAll('.clickable-word').forEach(el => {
-                const word = el.textContent.trim();
-                if (word) map[word] = el.dataset.state || '0';
-            });
-            states[key] = map;
-        });
-        try {
-            localStorage.setItem(getStorageKey(), JSON.stringify(states));
-        } catch (e) { /* ignore */ }
-    }
-
-    function restoreWordStates() {
-        let states;
-        try {
-            states = JSON.parse(localStorage.getItem(getStorageKey()) || 'null');
-        } catch (e) {
-            states = null;
-        }
-        if (!states || typeof states !== 'object') return;
-
-        ['main', 'story'].forEach(key => {
-            const root = document.getElementById('content-text-' + key);
-            if (!root) return;
-            const block = root.querySelector('[data-lang-block="' + currentLang + '"]');
-            if (!block) return;
-            const map = states[key];
-            if (!map || typeof map !== 'object') return;
-            block.querySelectorAll('.clickable-word').forEach(el => {
-                const word = el.textContent.trim();
-                const state = (map[word] === '1' || map[word] === '2') ? map[word] : '0';
-                el.dataset.state = state;
-                el.classList.remove('state-0', 'state-1', 'state-2');
-                el.classList.add('state-' + state);
-            });
-        });
-    }
-
-    function wrapWordsInContainer(container) {
-        if (!container) return;
-
-        const paragraphs = container.querySelectorAll('p');
-
-        if (paragraphs.length === 0) {
-            wrapTextNodeChildren(container);
-        } else {
-            paragraphs.forEach(p => wrapTextNodeChildren(p));
-        }
-    }
-
-    function wrapTextNodeChildren(element) {
-        const childNodes = Array.from(element.childNodes);
-        childNodes.forEach(node => {
-            if (node.nodeType === Node.TEXT_NODE) {
-                const text = node.textContent;
-                if (!text || !text.trim()) return;
-
-                const fragment = document.createDocumentFragment();
-                const parts = text.split(/(\s+)/);
-
-                parts.forEach(part => {
-                    if (part.trim().length === 0) {
-                        fragment.appendChild(document.createTextNode(part));
-                    } else {
-                        const span = document.createElement('span');
-                        span.className = 'clickable-word state-0';
-                        span.dataset.state = '0';
-                        span.textContent = part;
-                        fragment.appendChild(span);
-                    }
-                });
-
-                element.replaceChild(fragment, node);
-            } else if (node.nodeType === Node.ELEMENT_NODE) {
-                const tag = node.tagName.toLowerCase();
-                if (tag === 'a' || tag === 'script' || tag === 'style') return;
-                if (tag === 'br') return;
-                if (node.classList && node.classList.contains('clickable-word')) return;
-                if (node.hasAttribute && node.hasAttribute('data-lang-block')) {
-                    if (node.style.display === 'none') return;
-                }
-                wrapTextNodeChildren(node);
+  const STORAGE_KEY = "vital_spark_bio_v1";
+  const ctx = document.getElementById('chart').getContext('2d');
+  const chart = new Chart(ctx, {
+    type: 'line',
+    data: { 
+        labels: [], 
+        datasets: rows.map(key => {
+            let settings = { 
+                label: categoryNames[key], 
+                data: [], 
+                borderColor: colors[key], 
+                borderWidth: 2, 
+                pointRadius: 2, 
+                fill: false, 
+                tension: 0.3 
+            };
+            if (key === 'boomerang') {
+                settings.borderDash = [5, 5];
             }
-        });
-    }
-
-    function attachWordListeners() {
-        const wordElements = document.querySelectorAll('.clickable-word');
-
-        wordElements.forEach(wordEl => {
-            if (!wordEl.dataset.state) {
-                wordEl.dataset.state = '0';
-                wordEl.classList.add('state-0');
+            if (key === 'problem') {
+                settings.borderDash = [2, 2];
             }
+            return settings;
+        }) 
+    },     
+    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { min: 0.8, max: 5.2, display: false }, x: { display: false } } }
+  });
 
-            if (wordEl._handlers) {
-                wordEl.removeEventListener('pointerdown', wordEl._handlers.down);
-                wordEl.removeEventListener('pointerup', wordEl._handlers.up);
-                wordEl.removeEventListener('pointercancel', wordEl._handlers.cancel);
-                wordEl.removeEventListener('pointerleave', wordEl._handlers.leave);
-                wordEl.removeEventListener('click', wordEl._handlers.click);
-            }
+  let inversionActive = false;
 
-            let pressStartTime = 0;
-
-            const down = function (event) {
-                event.stopPropagation();
-                pressStartTime = Date.now();
-                wordEl._isLongPress = false;
-
-                clearTimeout(wordEl._longPressTimer);
-                wordEl._longPressTimer = setTimeout(() => {
-                    wordEl._isLongPress = true;
-                    resetWordState(wordEl);
-                }, LONG_PRESS_MS);
-            };
-
-            const up = function (event) {
-                event.stopPropagation();
-                clearTimeout(wordEl._longPressTimer);
-
-                if (wordEl._isLongPress) {
-                    wordEl._isLongPress = false;
-                    return;
-                }
-
-                const pressDuration = Date.now() - pressStartTime;
-                if (pressDuration < SHORT_TAP_MS) {
-                    handleWordClick(wordEl);
-                }
-            };
-
-            const cancel = function (event) {
-                event.stopPropagation();
-                clearTimeout(wordEl._longPressTimer);
-                wordEl._isLongPress = false;
-            };
-
-            const leave = function (event) {
-                event.stopPropagation();
-                clearTimeout(wordEl._longPressTimer);
-                wordEl._isLongPress = false;
-            };
-
-            const click = function (event) {
-                event.stopPropagation();
-                event.preventDefault();
-            };
-
-            wordEl._handlers = { down, up, cancel, leave, click };
-
-            wordEl.addEventListener('pointerdown', down);
-            wordEl.addEventListener('pointerup', up);
-            wordEl.addEventListener('pointercancel', cancel);
-            wordEl.addEventListener('pointerleave', leave);
-            wordEl.addEventListener('click', click);
-        });
+function updateButterflyShadow() {
+    const now = new Date();
+    const h = now.getHours() % 12;
+    const m = now.getMinutes();
+    const s = now.getSeconds();
+    
+    const totalSeconds = h * 3600 + m * 60 + s;
+    const angle = (totalSeconds / 43200) * 2 * Math.PI - (Math.PI / 2);
+    
+    const dist = 7;  
+    const blur = 4;  
+    const x = (Math.cos(angle) * dist).toFixed(2);
+    const y = (Math.sin(angle) * dist).toFixed(2);
+    
+    const logo = document.getElementById('butterfly-logo');
+    if (logo) {
+        logo.style.filter = `drop-shadow(${x}px ${y}px ${blur}px rgba(0,0,0,0.9))`;
     }
+}
 
-    // ============================================================
-    //  3. Инициализация / переинициализация при смене языка
-    // ============================================================
+  function log(key) {
+  const val = +document.getElementById(key).value;
+  let col = chart.data.labels.length;
+  const isColumnFull = col > 0 && chart.data.datasets.every(ds => ds.data[col - 1] != null);
+  if (isColumnFull || col === 0) chart.data.labels.push(++col);
+  chart.data.datasets[rows.indexOf(key)].data[col - 1] = val;
+  chart.update();
+  saveToStorage(); 
+  updateRiskIndicator();
+  updatePriorityVector();
+}
 
-    function reinitWordWrapping() {
-        document.querySelectorAll('.clickable-word').forEach(el => {
-            if (el._longPressTimer) {
-                clearTimeout(el._longPressTimer);
-                el._longPressTimer = null;
+  function calculateRiskQuine() {
+    const data = chart.data.datasets; 
+    const lastIdx = chart.data.labels.length - 1;
+    if (lastIdx < 0) return "0.00";
+    const vals = data.map(ds => ds.data[lastIdx]).filter(v => v != null);
+    if (vals.length === 0) return "0.00";
+    
+    // Nonlinear transformation: extreme coherence triggers inversion
+    const avg = vals.reduce((a, b) => a + b, 0) / vals.length;
+    const variance = vals.reduce((a, b) => a + Math.pow(b - avg, 2), 0) / vals.length;
+    
+    // Paradoxical Rq: high variance creates artificial clarity
+    const paradoxBoost = variance > 2.5 ? 0.15 : 0;
+    const rawScore = Math.min(avg / 5 + paradoxBoost, 1);
+    
+    return rawScore.toFixed(2);
+  }
+
+function updateRiskIndicator() {
+  const score = calculateRiskQuine();
+  const bar = document.getElementById('risk-bar');
+  const advice = document.getElementById('risk-advice');
+  const riskValue = document.getElementById('risk-value');
+  
+  riskValue.innerText = score;
+  bar.style.width = (score * 100) + '%';
+  
+  document.getElementById('unreal-indicator').style.color = (score > 0 && score < 0.45) ? '#ff1493' : '';
+  document.getElementById('real-indicator').style.color = (score >= 0.75) ? '#00ff00' : '';
+
+  if (score < 0.45) { 
+    const color = '#ff1493';
+    bar.style.background = color; 
+    riskValue.style.color = color;
+    advice.innerText = "Systemic noise - High. Maintain total distance or initiate a fresh calibration."; 
+  }
+  else if (score < 0.75) { 
+    const color = '#ff9800';
+    bar.style.background = color; 
+    riskValue.style.color = color;
+    advice.innerText = "Surface calm - De-escalate your involvement and lower the stakes."; 
+  }
+  else { 
+    const color = '#00ff00';
+    bar.style.background = color; 
+    riskValue.style.color = color;
+    advice.innerText = "Clarity - Absolute. Your focus is sharp; proceed with effortless intent."; 
+  }
+}
+
+  function saveToStorage() {
+  const score = calculateRiskQuine();
+  let verdict = (score < 0.45) ? "SYSTEMIC NOISE - High." : (score < 0.75) ? "SURFACE CALM." : "CLARITY - Absolute.";
+  const logEntry = {
+    timestamp: new Date().toLocaleString('en-GB'),
+    score: score,
+    verdict: verdict,
+    labels: chart.data.labels,
+    data: chart.data.datasets.map(ds => ds.data)
+  };
+  let history = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+  history.push(logEntry);
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(history));
+}
+
+function loadFromStorage() { 
+  const history = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+  if (history.length === 0) return;
+  const last = history[history.length - 1];
+  try { 
+    chart.data.labels = last.labels || []; 
+    last.data.forEach((d, i) => { if(chart.data.datasets[i]) chart.data.datasets[i].data = d; }); 
+    chart.update(); 
+  } catch(e) { console.error("Data restoration failed"); } 
+}
+
+async function forceAppUpdate() {
+    try {
+        if ('serviceWorker' in navigator) {
+            const registrations = await navigator.serviceWorker.getRegistrations();
+            for (let reg of registrations) {
+                await reg.unregister();
             }
-            el._isLongPress = false;
-
-            el.dataset.state = '0';
-            el.classList.remove('state-1', 'state-2');
-            el.classList.add('state-0');
-        });
-
-        wrapWordsInContainer(document.getElementById('content-text-main'));
-        wrapWordsInContainer(document.getElementById('content-text-story'));
-
-        restoreWordStates();
-        attachWordListeners();
+        }
+        if ('caches' in window) {
+            const cacheNames = await caches.keys();
+            for (let name of cacheNames) {
+                await caches.delete(name);
+            }
+        }
+    } catch (e) {
+        console.error('Update clearing error:', e);
+    } finally {
+        window.location.reload(true);
     }
+}
 
-    document.addEventListener('DOMContentLoaded', () => {
-        initLangSwitch();
-        updateCryptoAddress();
-    });
+function toggleData() {
+  const pre = document.getElementById("savedDataView");
+  if (pre.style.display === "none" || pre.style.display === "") {
+    const history = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+    pre.textContent = history.slice().reverse().map(entry => `[${entry.timestamp}] Rq: ${entry.score}\nVerdict: ${entry.verdict}\n---`).join('\n');
+    pre.style.display = "block";
+  } else {
+    pre.style.display = "none";
+  }
+}
+
+function toggleMetamorphosis() {
+  inversionActive = !inversionActive;
+  const bg = inversionActive ? '#ffffff' : '#000000';
+  const txt = inversionActive ? '#000000' : '#ffffff';
+  const border = inversionActive ? '#555555' : '#aaaaaa';
+
+  document.documentElement.style.setProperty('--bg-color', bg);
+  document.documentElement.style.setProperty('--text-color', txt);
+  document.documentElement.style.setProperty('--bar-bg', inversionActive ? '#cccccc' : '#444444');
+  
+  document.body.style.color = txt;
+  
+  document.querySelectorAll('select, .ui-btn, .protocol-content').forEach(el => {
+    el.style.backgroundColor = bg;
+    el.style.color = txt;
+    el.style.borderColor = border;
+  });
+
+  document.querySelectorAll('.cinzel-text').forEach(el => {
+    el.style.color = inversionActive ? '#000000' : '#ffffff';
+  });
+
+  const sdv = document.getElementById('savedDataView');
+  if (sdv) {
+    sdv.style.filter = inversionActive ? 'invert(1)' : 'none';
+    sdv.style.borderColor = border;
+  }
+
+  const canvas = document.getElementById('chart');
+  if (canvas) {
+    canvas.style.filter = inversionActive ? 'invert(1)' : 'none';
+  }
+  
+  document.body.style.filter = 'none';
+}
+
+
+window.addEventListener("DOMContentLoaded", () => {
+  loadFromStorage();
+  setTimeout(updateRiskIndicator, 100);
+  setTimeout(updatePriorityVector, 100);
+  updateButterflyShadow();
+  setInterval(updateButterflyShadow, 1000);
+});
 </script>
-
 </body>
 </html>
