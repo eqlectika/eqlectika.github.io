@@ -20,7 +20,7 @@
       --pulse-color: #ff1493; --emotion-color: #ff5252; --energy-color: #ff9800; --focus-color: #ffeb3b;
       --creativity-color: #00ff00; --vision-color: #0000ff; --hearing-color: #9c27b0; --smell-color: #00bcd4;
       --dopamine-color: #ff00ff; --boomerang-color: #ff4500; --problem-color: #ff3333; --load-color: #adff2f;
-      --tension-color: #cccccc; --light-gray: #aaaaaa;
+      --tension-color: #cccccc; --light-gray: #aaaaaa; --sweet-color: #ff69b4;
       --text-color: #ffffff; --bar-bg: #444444; 
     }
     
@@ -181,6 +181,7 @@ user-select: none;
   <div class="select-group"><label for="hearing" style="color: var(--hearing-color);">Hearing</label><select id="hearing" onchange="log('hearing')"><option selected disabled>—</option><option value="1">Muffled</option><option value="2">Weak</option><option value="3">Normal</option><option value="4">Detailed</option><option value="5">Acute</option></select></div>
   <div class="select-group"><label for="smell" style="color: var(--smell-color);">Smell</label><select id="smell" onchange="log('smell')"><option selected disabled>—</option><option value="1">None</option><option value="2">Faint</option><option value="3">Normal</option><option value="4">Sharp</option><option value="5">Sensitive</option></select></div>
   <div class="select-group"><label for="problem" style="color: var(--problem-color);">Problem</label><select id="problem" onchange="log('problem')"><option selected disabled>—</option><option value="1">Surrender</option><option value="2">Run Away</option><option value="3">Avoid</option><option value="4">Ignore</option><option value="5">Attack</option></select></div>
+  <div class="select-group"><label for="sweet" style="color: var(--sweet-color);">Sweet</label><select id="sweet" onchange="log('sweet')"><option selected disabled>—</option><option value="1">Overload</option><option value="2">Excess</option><option value="3">Moderate</option><option value="4">Low</option><option value="5">Clean</option></select></div>
 </div>
 
 <div id="risk-container">
@@ -234,18 +235,18 @@ user-select: none;
 </div>
 
 <script>
-  const rows = ['time', 'boomerang', 'pulse', 'breath', 'tension', 'emotion', 'dopamine', 'load', 'subject', 'energy', 'focus', 'creativity', 'vision', 'hearing', 'smell', 'problem'];
+  const rows = ['time', 'boomerang', 'pulse', 'breath', 'tension', 'emotion', 'dopamine', 'load', 'subject', 'energy', 'focus', 'creativity', 'vision', 'hearing', 'smell', 'problem', 'sweet'];
   const colors = {
     time: '#8493d6', boomerang: '#ff4500', pulse: '#ff1493', breath: '#ffffff', tension: '#cccccc',
     emotion: '#ff5252', dopamine: '#ff00ff', load: '#adff2f', subject: '#ffffff', energy: '#ff9800',
     focus: '#ffeb3b', creativity: '#00ff00', vision: '#0000ff', hearing: '#9c27b0', smell: '#00bcd4',
-    problem: '#ff3333'
+    problem: '#ff3333', sweet: '#ff69b4'
   };
   const categoryNames = {
     time: 'Time', boomerang: 'Boomerang', pulse: 'Pulse', breath: 'Breath', tension: 'Tension',
     emotion: 'Emotions', dopamine: 'Anticipation', load: 'Load', subject: 'Subject', energy: 'Energy',
     focus: 'Focus', creativity: 'Creativity', vision: 'Vision', hearing: 'Hearing', smell: 'Smell',
-    problem: 'Problem'
+    problem: 'Problem', sweet: 'Sweet'
   };
   
 function getCurrentValues() {
@@ -310,6 +311,10 @@ function updatePriorityVector() {
     const coherence = (s.emotion + s.focus + s.load + s.tension + s.breath) / 5;
     const paradox = coherence > 4.5 ? -2.5 : coherence < 1.5 ? 2.5 : 0;
 
+    // Sweet: high value = low sugar = good (resource-like)
+    // low value = excess sugar = need hydration and physical activation
+    const sweetDeficit = (3 - s.sweet) * 0.7;
+
     const recovery = (
         (3 - s.energy) * RecoveryWeights.energy +
         (3 - s.focus) * RecoveryWeights.focus +
@@ -323,14 +328,21 @@ function updatePriorityVector() {
     ) / 2;
 
     // Hydration: inversely correlated to tension and pulse, directly to vision clarity
-    const hydration = (3 - s.energy) + (3 - s.vision) + (3 - s.focus) + (3 - s.pulse) - (s.tension - 3);
+    // plus sweet deficit contribution (excess sugar -> more hydration)
+    const hydration = (3 - s.energy) + (3 - s.vision) + (3 - s.focus) + (3 - s.pulse)
+                      - (s.tension - 3) + sweetDeficit;
 
     // Energy: paradoxically boosted if all physiological markers are at extremes
-    const energy = (3 - s.energy) + (3 - s.creativity) + (3 - s.focus) + (3 - s.pulse) + problemFactor + paradox;
+    const energy = (3 - s.energy) + (3 - s.creativity) + (3 - s.focus) + (3 - s.pulse)
+                   + problemFactor + paradox;
 
     // Activation: flips sign when coherence is extreme or problem is attack
-    const activationRaw = (3 - s.focus) + (3 - s.energy) + (3 - s.pulse) + (3 - s.emotion) - problemFactor + subjectFactor;
-    const activation = (coherence > 4.5 || coherence < 1.5) ? -activationRaw : activationRaw;
+    const activationBase = (3 - s.focus) + (3 - s.energy) + (3 - s.pulse) + (3 - s.emotion)
+                           - problemFactor + subjectFactor;
+    // Sweet contribution is applied AFTER the paradoxical flip
+    // to guarantee that excess sugar always recommends physical activation
+    const activation = ((coherence > 4.5 || coherence < 1.5) ? -activationBase : activationBase)
+                       + sweetDeficit;
 
     document.getElementById("pv-recovery").textContent = renderVector(recovery);
     document.getElementById("pv-hydration").textContent = renderVector(hydration);
