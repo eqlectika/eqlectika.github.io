@@ -160,6 +160,8 @@ user-select: none;
 
 <p>Proceed at your own discretion: take your own intuition into account, but maintain freedom of judgment</p>
 
+<p>Several formulas intentionally use paradoxical logic: extreme coherence can invert priority direction, high variance can boost the clarity index, and the Pulse Load scale treats low values as overload (needing activation) rather than rest. These are design choices, not errors.</p>
+
     <p>Click the header to invert the interface</p>
     </div>
 </details>
@@ -167,7 +169,7 @@ user-select: none;
 <div class="select-container">
   <div class="select-group"><label for="time" style="color: var(--time-color);">Timeframe</label><select id="time" onchange="log('time')"><option selected disabled>—</option><option value="1">Very Unreal</option><option value="2">Unreal</option><option value="3">Pleasantly Real</option><option value="4">Real</option><option value="5">Too Real</option></select></div>
   <div class="select-group"><label for="boomerang" style="color: var(--boomerang-color);">Boomerang Logic</label><select id="boomerang" onchange="log('boomerang')"><option selected disabled>—</option><option value="1">Absorption</option><option value="2">Reflection</option><option value="3">Inversion</option><option value="4">Dissolution</option><option value="5">Return</option></select></div>
-  <div class="select-group"><label for="pulse" style="color: var(--pulse-color);">Pulse</label><select id="pulse" onchange="log('pulse')"><option selected disabled>—</option><option value="1">&gt; 120</option><option value="2">100-120</option><option value="3">80-100</option><option value="4">60-80</option><option value="5">&lt; 60</option></select></div>
+  <div class="select-group"><label for="pulse" style="color: var(--pulse-color);">Pulse Load</label><select id="pulse" onchange="log('pulse')"><option selected disabled>—</option><option value="1">&gt; 120</option><option value="2">100-120</option><option value="3">80-100</option><option value="4">60-80</option><option value="5">&lt; 60</option></select></div>
   <div class="select-group"><label for="breath" style="color: var(--breath-color);">Breathing</label><select id="breath" onchange="log('breath')"><option selected disabled>—</option><option value="1">Mouth in/out</option><option value="2">Mouth in, nose out</option><option value="3">Sensing...</option><option value="4">Nose in/out</option><option value="5">Nose in, mouth out</option></select></div>
   <div class="select-group"><label for="tension" style="color: var(--tension-color);">Body Tension</label><select id="tension" onchange="log('tension')"><option selected disabled>—</option><option value="1">Rigid</option><option value="2">Tense</option><option value="3">Noticeable</option><option value="4">Relaxed</option><option value="5">Fluid</option></select></div>
   <div class="select-group"><label for="emotion" style="color: var(--emotion-color);">Emotions</label><select id="emotion" onchange="log('emotion')"><option selected disabled>—</option><option value="1">Anxiety</option><option value="2">Neutral</option><option value="3">Calmness</option><option value="4">Harmony</option><option value="5">Serenity</option></select></div>
@@ -227,11 +229,14 @@ user-select: none;
 
 <pre id="savedDataView"></pre>
 
-<div style="display: flex; flex-direction: column; align-items: left; margin: 20px 0 80px 0;">
+<div style="display: flex; flex-direction: column; align-items: flex-start; margin: 20px 0 80px 0; gap: 8px;">
 
-  <h2 style="font-family: monospace, sans-serif;">
-    <a href="index.html" class="cinzel-text" style="color: inherit; text-decoration: none; transition: color 0.4s;">iDesign</a>
-  </h2>
+  <a href="index.html" style="display: inline-block; transition: opacity 0.3s;" onmouseover="this.style.opacity='0.7'" onmouseout="this.style.opacity='1'">
+    <img src="fleurdelis.png" alt="Fleur-de-lis" style="max-width: 48px; height: auto; display: block;">
+  </a>
+  <span style="font-family: monospace, sans-serif; font-size: 12px; color: inherit; letter-spacing: 0.5px;">
+    Web terminals that make you happy
+  </span>
 </div>
 
 <script>
@@ -243,7 +248,7 @@ user-select: none;
     problem: '#ff3333', sweet: '#ff69b4'
   };
   const categoryNames = {
-    time: 'Time', boomerang: 'Boomerang', pulse: 'Pulse', breath: 'Breath', tension: 'Tension',
+    time: 'Time', boomerang: 'Boomerang', pulse: 'Pulse Load', breath: 'Breath', tension: 'Tension',
     emotion: 'Emotions', dopamine: 'Anticipation', load: 'Load', subject: 'Subject', energy: 'Energy',
     focus: 'Focus', creativity: 'Creativity', vision: 'Vision', hearing: 'Hearing', smell: 'Smell',
     problem: 'Problem', sweet: 'Sweet'
@@ -324,17 +329,23 @@ function updatePriorityVector() {
         (3 - s.pulse) * RecoveryWeights.pulse +
         problemFactor -
         subjectFactor +
-        paradox
+        paradox +
+        sweetDeficit * 0.3   // excess sugar mildly increases recovery priority
     ) / 2;
 
-    // Hydration: inversely correlated to tension and pulse, directly to vision clarity
-    // plus sweet deficit contribution (excess sugar -> more hydration)
-    const hydration = (3 - s.energy) + (3 - s.vision) + (3 - s.focus) + (3 - s.pulse)
-                      - (s.tension - 3) + sweetDeficit;
+    // Hydration:
+    // - low energy/vision/focus → more hydration
+    // - high pulse (low scale value) → more hydration
+    // - high tension (low scale value) → more hydration
+    // - excess sugar (low sweet value) → more hydration
+    const hydration = (3 - s.energy) + (3 - s.vision) + (3 - s.focus)
+                      + (3 - s.pulse) + (3 - s.tension) + sweetDeficit;
 
-    // Energy: paradoxically boosted if all physiological markers are at extremes
-    const energy = (3 - s.energy) + (3 - s.creativity) + (3 - s.focus) + (3 - s.pulse)
-                   + problemFactor + paradox;
+    // Energy:
+    // - low energy/creativity/focus → more energy recommendation
+    // - high pulse (low scale value) → more energy recommendation
+    const energy = (3 - s.energy) + (3 - s.creativity) + (3 - s.focus)
+                   + (3 - s.pulse) + problemFactor + paradox;
 
     // Activation: flips sign when coherence is extreme or problem is attack
     const activationBase = (3 - s.focus) + (3 - s.energy) + (3 - s.pulse) + (3 - s.emotion)
