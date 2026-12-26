@@ -1,4 +1,4 @@
-const CACHE_NAME = 'version-v227'; 
+const CACHE_NAME = 'version-v228'; 
 const CORE_ASSETS = [
     '/',
     './index.html',
